@@ -979,10 +979,26 @@
         <div class="chart-header">
           <h2>📊 Gráficas Totales <span class="filter-indicator-badge" id="indicatorFilterGraficasTotales" style="display:none;">(Filtrando)</span></h2>
         </div>
-        <div id="chartSummaryContainer"></div>
-        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.75rem;">
-          Haz clic en una barra para filtrar por ese tipo de movimiento.
-        </p>
+        <div class="dashboard-grid" style="grid-template-columns: 1fr;">
+          <div class="card" style="background: rgba(15, 23, 42, 0.4); margin-bottom: 0;">
+            <div class="chart-header">
+              <h3>📊 Resumen por Tipo (Barras)</h3>
+            </div>
+            <div id="chartSummaryContainer" style="height: 180px;"></div>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.75rem;">
+              Haz clic en una barra para filtrar por ese tipo de movimiento.
+            </p>
+          </div>
+          <div class="card" style="background: rgba(15, 23, 42, 0.4); margin-bottom: 0;">
+            <div class="chart-header">
+              <h3>🥧 Distribución (Circular)</h3>
+            </div>
+            <div id="chartSummaryPieContainer" style="position:relative; height:320px;"></div>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.75rem;">
+              Haz clic en un sector para filtrar por ese tipo de movimiento.
+            </p>
+          </div>
+        </div>
       </div>
 
       <!-- 7. Gráficos -->
@@ -1409,6 +1425,7 @@
     let barChartCat1 = null;
     let barChartCat2 = null;
     let barChartSummary = null;
+    let pieChartSummary = null;
     let currentFilteredData = [];
     let selectedCat1ForCat2 = null;
     let selectedCat2ForTable = null; // { cat1, cat2 } seleccionado desde gráfica Cat2
@@ -3389,9 +3406,18 @@
       };
     }
 
+    const PIE_CHART_COLORS = [
+      getTypeBaseColor('ingresos'),
+      getTypeBaseColor('gastos'),
+      getTypeBaseColor('inversiones')
+    ];
+
     function renderSummaryChart(summaryMap) {
       const container = document.getElementById('chartSummaryContainer');
+      const pieContainerEl = document.getElementById('chartSummaryPieContainer');
       const cardContainer = document.getElementById('cardGraficasTotales');
+      
+      // === Bar Chart (existing) ===
       if (barChartSummary) {
         barChartSummary.destroy();
       }
@@ -3408,12 +3434,6 @@
       if (cardContainer) cardContainer.style.display = 'block';
       container.style.display = 'block';
 
-      const colors = [
-        getTypeBaseColor('ingresos'),
-        getTypeBaseColor('gastos'),
-        getTypeBaseColor('inversiones')
-      ];
-
       const wrapper = document.createElement('div');
       wrapper.style.cssText = 'position:relative; width:100%; height:180px;';
       const canvas = document.createElement('canvas');
@@ -3425,7 +3445,7 @@
         plugins: [chartValueLabelsPlugin],
         data: {
           labels,
-          datasets: [{ label: 'Total (€)', data, backgroundColor: colors, borderRadius: 6 }]
+          datasets: [{ label: 'Total (€)', data, backgroundColor: PIE_CHART_COLORS, borderRadius: 6 }]
         },
         options: buildChartOptions((evt) => {
           const elements = barChartSummary.getElementsAtEventForMode(evt, 'index', { intersect: false }, true);
@@ -3441,6 +3461,112 @@
             setChartView(currentView === targetView ? 'todos' : targetView);
           }
         })
+      });
+
+      // === Pie / Doughnut Chart ===
+      if (pieChartSummary) {
+        pieChartSummary.destroy();
+      }
+      pieContainerEl.innerHTML = '';
+
+      const labelsNoZero = [];
+      const dataNoZero = [];
+      const colorsNoZero = [];
+      let totalAbs = 0;
+      for (let i = 0; i < labels.length; i++) {
+        if (data[i] !== 0) {
+          labelsNoZero.push(labels[i]);
+          dataNoZero.push(Math.abs(data[i]));
+          colorsNoZero.push(PIE_CHART_COLORS[i]);
+          totalAbs += Math.abs(data[i]);
+        }
+      }
+
+      // Donut center text plugin
+      const centerTextPlugin = {
+        id: 'centerPieText',
+        afterDraw(chart) {
+          const { ctx, chartArea: { width, height, top, left } } = chart;
+          if (totalAbs === 0) return;
+          ctx.save();
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          
+          // First line: total amount
+          const cx = left + width / 2;
+          const cy = top + height / 2 - 12;
+          ctx.font = '700 16px "Plus Jakarta Sans", sans-serif';
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillText(totalAbs.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €', cx, cy);
+          
+          // Second line: label
+          ctx.font = '500 11px "Plus Jakarta Sans", sans-serif';
+          ctx.fillStyle = '#94a3b8';
+          ctx.fillText('Total', cx, cy + 22);
+          ctx.restore();
+        }
+      };
+
+      const pieWrapper = document.createElement('div');
+      pieWrapper.style.cssText = 'width:100%; max-width:340px; margin:0 auto;';
+      const pieCanvas = document.createElement('canvas');
+      pieWrapper.appendChild(pieCanvas);
+      pieContainerEl.appendChild(pieWrapper);
+
+      pieChartSummary = new Chart(pieCanvas.getContext('2d'), {
+        type: 'doughnut',
+        data: {
+          labels: labelsNoZero,
+          datasets: [{
+            data: dataNoZero,
+            backgroundColor: colorsNoZero,
+            hoverOffset: 15,
+            borderWidth: 2,
+            borderColor: '#0f172a'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: true,
+          cutout: '55%',
+          plugins: {
+            legend: {
+              display: true,
+              position: 'bottom',
+              labels: {
+                color: '#f8fafc',
+                font: { family: 'Plus Jakarta Sans', size: 12 },
+                padding: 16,
+                usePointStyle: true,
+                pointStyleWidth: 12
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  const val = context.raw;
+                  const pct = ((val / totalAbs) * 100).toFixed(1);
+                  return ` ${context.label}: ${val.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' € (' + pct + '%)'}`;
+                }
+              }
+            }
+          },
+          onClick: (evt) => {
+            const elements = pieChartSummary.getElementsAtEventForMode(evt, 'nearest', { intersect: true }, true);
+            if (!elements.length) return;
+            const clickedLabel = labelsNoZero[elements[0].index];
+            const viewMap = {
+              'Ingresos': 'ingresos',
+              'Gastos': 'gastos',
+              'Inversiones': 'inversiones'
+            };
+            const targetView = viewMap[clickedLabel];
+            if (targetView) {
+              setChartView(currentView === targetView ? 'todos' : targetView);
+            }
+          }
+        },
+        plugins: [centerTextPlugin]
       });
     }
 
