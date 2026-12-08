@@ -307,6 +307,26 @@
     .date-filters-group .filter-item { min-width: 160px; position: relative; z-index: 60; }
     .filter-range-actions { min-width: 280px; }
     .quick-range-buttons { display: flex; gap: 0.5rem; }
+    .quick-month-buttons { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+    .quick-month-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.3rem; flex: 1; min-width: 220px; }
+    .month-quick-btn {
+      background: rgba(255,255,255,0.08);
+      color: var(--text-muted);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px;
+      padding: 0.3rem 0.2rem;
+      cursor: pointer;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-align: center;
+    }
+    .month-quick-btn:hover { background: rgba(255,255,255,0.16); color: #f8fafc; }
+    .month-quick-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+    }
     .filter-actions { 
       display: flex; 
       gap: 0.7rem; 
@@ -730,6 +750,17 @@
       </div>
     </div>
 
+    <!-- 1b. Vista -->
+    <div class="card">
+      <div class="chart-header">
+        <h2>🗂️ Vista</h2>
+      </div>
+      <div class="main-tabs-bar" style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;">
+        <button type="button" class="tab-btn view-tab active" data-view="datos" onclick="switchPageView('datos')">📋 Datos y Movimientos</button>
+        <button type="button" class="tab-btn view-tab" data-view="comparativa" onclick="switchPageView('comparativa')">📅 Comparativa por Meses</button>
+      </div>
+    </div>
+
     <!-- 2. Funciones -->
     <div class="card">
       <div class="chart-header">
@@ -772,6 +803,9 @@
     </div>
 
     <div id="dashboard" style="display:none;">
+      <!-- Vista: Datos y Movimientos -->
+      <div id="pageViewDatos">
+      <div id="slotDatosFiltro">
       <!-- 3. Filtro General -->
       <div class="card card-filter-general" id="cardFiltroGeneral">
         <div class="chart-header">
@@ -816,6 +850,13 @@
                 <button type="button" class="btn btn-small" style="flex: 1;" onclick="setDateRangeQuick('yearToDate')">Todo el año</button>
               </div>
             </div>
+            <div class="filter-item" style="min-width: 320px;">
+              <label>Mes rápido (elige año)</label>
+              <div class="quick-month-buttons">
+                <select class="filter-select" id="quickMonthYear" style="max-width: 90px; flex: 0 0 auto;" onchange="updateQuickMonthButtons()" title="Año"></select>
+                <div class="quick-month-grid" id="quickMonthGrid"></div>
+              </div>
+            </div>
           </div>
 
           <!-- Resto de filtros -->
@@ -832,6 +873,8 @@
           </div>
         </div>
       </div>
+      </div><!-- /slotDatosFiltro -->
+      <div id="slotDatosContenido">
 
       <!-- 4. Movimientos -->
       <div class="card card-movements" id="cardMovimientos">
@@ -1033,7 +1076,52 @@
           </div>
         </div>
       </div>
-    </div>
+
+      </div><!-- /slotDatosContenido -->
+      </div><!-- /pageViewDatos -->
+
+      <!-- Vista: Comparativa por Meses (filtros primero, gráficas debajo y movimientos al final) -->
+      <div id="pageViewComparativa" style="display:none;">
+      <div id="slotCompFiltro"></div>
+
+      <!-- 8. Comparativa por Meses -->
+      <div class="card" id="cardComparativaMeses">
+        <div class="chart-header">
+          <h2>📅 Comparativa por Meses <span class="filter-indicator-badge" id="indicatorFilterMensual" style="display:none;">(Filtrando)</span></h2>
+          <button type="button" class="btn btn-small" id="btnToggleMensual" onclick="toggleMonthlyComparison()">Ocultar</button>
+        </div>
+        <div id="monthlyComparisonBody">
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0 0 0.75rem;">
+            Compara cada mes aplicando la pestaña de cuentas y los filtros generales (categoría, tipo, dueño, estado), pero <strong>ignorando el rango de fechas</strong>. Solo se computan movimientos <strong>revisados</strong> y <strong>computables</strong>.
+          </p>
+          <div class="dashboard-grid" style="grid-template-columns: 1fr;">
+            <div class="card" style="background: rgba(15, 23, 42, 0.4); margin-bottom: 0;">
+              <div class="chart-header">
+                <h3>📊 Ingresos, Gastos e Inversiones por mes</h3>
+              </div>
+              <div id="chartMonthlySummaryContainer" style="position:relative; height:300px;"></div>
+            </div>
+            <div class="card" style="background: rgba(15, 23, 42, 0.4); margin-bottom: 0;">
+              <div class="chart-header">
+                <h3>🏷️ Totales por Categoría (Cat1) por mes</h3>
+              </div>
+              <div id="chartMonthlyCat1Container" style="position:relative; height:340px;"></div>
+            </div>
+            <div class="card" style="background: rgba(15, 23, 42, 0.4); margin-bottom: 0;">
+              <div class="chart-header">
+                <h3>🏷️ Totales por Subcategoría (Cat2) por mes</h3>
+                <select class="filter-select" id="monthlyCat1Select" style="max-width: 220px;" onchange="renderMonthlyComparison()">
+                  <option value="todas">Todas las Cat1</option>
+                </select>
+              </div>
+              <div id="chartMonthlyCat2Container" style="position:relative; height:340px;"></div>
+            </div>
+          </div>
+        </div>
+      </div><!-- /cardComparativaMeses -->
+      <div id="slotCompMovimientos"></div>
+      </div><!-- /pageViewComparativa -->
+    </div><!-- /dashboard -->
   </div>
 
   <!-- Modal Configuración Categorías -->
@@ -1430,6 +1518,11 @@
     let selectedCat1ForCat2 = null;
     let selectedCat2ForTable = null; // { cat1, cat2 } seleccionado desde gráfica Cat2
     const DUENOS = ['Familia', 'Belén', 'Jorge'];
+    const MESES_NOMBRES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+    const MESES_CORTOS = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+    let monthlyCharts = { summary: null, cat1: null, cat2: null };
+    let monthlyComparisonVisible = true;
+    let quickMonthYearsKey = '';
 
     // Colores base para Cat1 (en formato HSL para facilitar variaciones)
     const PALETTE_BASE = [
@@ -1941,6 +2034,74 @@
       const fromIso = start ? dateToStr(start.getFullYear(), start.getMonth(), start.getDate()) : '';
       const toIso = end ? dateToStr(end.getFullYear(), end.getMonth(), end.getDate()) : '';
       setDateRange(fromIso, toIso);
+    }
+
+    function initQuickMonthFilters() {
+      populateQuickMonthYears();
+      buildQuickMonthButtons();
+      updateQuickMonthButtons();
+    }
+
+    function populateQuickMonthYears() {
+      const yearSel = document.getElementById('quickMonthYear');
+      if (!yearSel) return;
+      const years = new Set([new Date().getFullYear()]);
+      moveData.forEach(m => {
+        const f = m.fechaAplicable || formatFechaISO(m.fecha);
+        const y = parseInt(String(f).slice(0, 4), 10);
+        if (!isNaN(y)) years.add(y);
+      });
+      const sorted = Array.from(years).sort((a, b) => b - a);
+      const key = sorted.join(',');
+      if (key === quickMonthYearsKey) return;
+      quickMonthYearsKey = key;
+      const prev = yearSel.value;
+      yearSel.innerHTML = sorted.map(y => `<option value="${y}">${y}</option>`).join('');
+      if (prev && sorted.includes(Number(prev))) yearSel.value = prev;
+    }
+
+    function buildQuickMonthButtons() {
+      const grid = document.getElementById('quickMonthGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      MESES_CORTOS.forEach((nombre, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'month-quick-btn';
+        btn.textContent = nombre;
+        btn.dataset.month = String(idx);
+        btn.title = MESES_NOMBRES[idx];
+        btn.addEventListener('click', () => setMonthQuick(idx));
+        grid.appendChild(btn);
+      });
+    }
+
+    function monthRangeIso(year, monthIdx) {
+      const start = dateToStr(year, monthIdx, 1);
+      const lastDay = new Date(year, monthIdx + 1, 0);
+      const end = dateToStr(lastDay.getFullYear(), lastDay.getMonth(), lastDay.getDate());
+      return { start, end };
+    }
+
+    function setMonthQuick(monthIdx) {
+      const yearSel = document.getElementById('quickMonthYear');
+      const year = Number(yearSel && yearSel.value) || new Date().getFullYear();
+      const { start, end } = monthRangeIso(year, monthIdx);
+      setDateRange(start, end);
+    }
+
+    function updateQuickMonthButtons() {
+      const grid = document.getElementById('quickMonthGrid');
+      const yearSel = document.getElementById('quickMonthYear');
+      if (!grid || !yearSel) return;
+      const year = Number(yearSel.value);
+      if (!year) return;
+      const desde = (appliedFilters && appliedFilters.desde) || '';
+      const hasta = (appliedFilters && appliedFilters.hasta) || '';
+      grid.querySelectorAll('.month-quick-btn').forEach(btn => {
+        const { start, end } = monthRangeIso(year, Number(btn.dataset.month));
+        btn.classList.toggle('active', desde === start && hasta === end);
+      });
     }
 
     function clearDateFilter(kind) {
@@ -2816,6 +2977,7 @@
       estado: 'todos'
     };
     let currentMainTab = 'todas';
+    let currentPageView = 'datos';
     let currentVisibleData = [];
     let currentView = 'todos';
     let sortColumn = 'fechaAplicable';
@@ -2892,6 +3054,35 @@
       }
     }
 
+    function switchPageView(view) {
+      currentPageView = view;
+      document.querySelectorAll('.view-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === view);
+      });
+
+      const datosView = document.getElementById('pageViewDatos');
+      const compView = document.getElementById('pageViewComparativa');
+      const filtroCard = document.getElementById('cardFiltroGeneral');
+      const movsCard = document.getElementById('cardMovimientos');
+      if (!datosView || !compView || !filtroCard || !movsCard) return;
+
+      if (view === 'comparativa') {
+        // Vista comparativa: filtros primero, gráficas debajo y movimientos al final
+        document.getElementById('slotCompFiltro').appendChild(filtroCard);
+        document.getElementById('slotCompMovimientos').appendChild(movsCard);
+        datosView.style.display = 'none';
+        compView.style.display = 'block';
+        if (moveData.length > 0) renderMonthlyComparison();
+      } else {
+        document.getElementById('slotDatosFiltro').appendChild(filtroCard);
+        const cont = document.getElementById('slotDatosContenido');
+        cont.insertBefore(movsCard, cont.firstChild);
+        compView.style.display = 'none';
+        datosView.style.display = 'block';
+        if (moveData.length > 0) renderAll(getTableFilterValues());
+      }
+    }
+
     function isGeneralFilterActive() {
       if (!appliedFilters) return false;
       return Boolean(
@@ -2954,6 +3145,18 @@
       const isCat2Filtered = Boolean(selectedCat2ForTable || selectedCat1ForCat2);
       const indCat2 = document.getElementById('indicatorFilterCat2');
       if (indCat2) indCat2.style.display = isCat2Filtered ? 'inline-flex' : 'none';
+
+      // 8. Comparativa por Meses (ignora el rango de fechas, solo cuenta el resto de filtros)
+      const fMensual = appliedFilters || {};
+      const isMensualFiltered = isCuentasFiltered || Boolean(
+        (fMensual.cat1 && fMensual.cat1 !== 'todos') ||
+        (fMensual.cat2 && fMensual.cat2 !== 'todos') ||
+        (fMensual.tipo && fMensual.tipo !== 'todos') ||
+        (fMensual.dueno && fMensual.dueno !== 'todos') ||
+        (fMensual.estado && fMensual.estado !== 'todos')
+      );
+      const indMensual = document.getElementById('indicatorFilterMensual');
+      if (indMensual) indMensual.style.display = isMensualFiltered ? 'inline-flex' : 'none';
     }
 
     function getCurrentFilterValues() {
@@ -3203,6 +3406,11 @@
       renderMovementsTable(filteredData);
       syncTableFilterOptions();
       updateFilterIndicators();
+
+      // Comparativa mensual solo si su pestaña está visible (Chart.js necesita contenedores visibles)
+      if (currentPageView === 'comparativa') {
+        renderMonthlyComparison();
+      }
     }
 
     function getNetCategoryValue(cat1, importe, tipoGeneral) {
@@ -3331,6 +3539,7 @@
       document.querySelectorAll('#chartViewTabs .tab-btn').forEach(btn => {
         btn.addEventListener('click', () => setChartView(btn.dataset.view));
       });
+      initQuickMonthFilters();
     });
 
     const chartValueLabelsPlugin = {
@@ -3672,6 +3881,249 @@
         barChartCat2.push(chart);
         blockOffset += block.length;
       });
+    }
+
+    // === Comparativa por Meses ===
+    // Aplica la pestaña de cuentas y los filtros generales (categoría, tipo, dueño, estado),
+    // pero ignora el rango de fechas. Solo computa movimientos revisados y computables.
+    function getMonthlyFilteredData() {
+      const f = appliedFilters || {};
+      return moveData.filter(m => {
+        if (currentMainTab === 'caixabank' && m.origen !== 'CaixaBank') return false;
+        if (currentMainTab === 'pluxee' && m.origen !== 'Pluxee') return false;
+        if (currentMainTab === 'sabadell' && m.origen !== 'Sabadell') return false;
+        if (currentMainTab === 'ing' && m.origen !== 'ING') return false;
+        if (currentMainTab === 'bankinter' && m.origen !== 'Bankinter') return false;
+        if (currentMainTab === 'openbank' && m.origen !== 'OpenBank') return false;
+        // Intencionadamente no se aplican f.desde / f.hasta
+        const cat1N = normalizarCat1(m.cat1);
+        if (f.cat1 && f.cat1 !== 'todos' && cat1N !== f.cat1) return false;
+        if (f.cat2 && f.cat2 !== 'todos' && m.cat2 !== f.cat2) return false;
+        const tg = getTipoGeneralMovimiento(m);
+        if (f.tipo === 'ingresos' && tg !== 'ingresos') return false;
+        if (f.tipo === 'gastos' && tg !== 'gastos') return false;
+        if (f.tipo === 'inversiones' && tg !== 'inversiones') return false;
+        if (f.tipo === 'entrecuentas' && tg !== 'no-computables') return false;
+        if (f.dueno && f.dueno !== 'todos' && m.dueno !== f.dueno) return false;
+        if (f.estado === 'revisado' && !m.revisado) return false;
+        if (f.estado === 'pendiente' && m.revisado) return false;
+        if (!m.revisado) return false;
+        if (tg === 'no-computables') return false;
+        return true;
+      });
+    }
+
+    function monthKeyOf(m) {
+      const f = m.fechaAplicable || formatFechaISO(m.fecha);
+      return (f && f.length >= 7) ? f.slice(0, 7) : null;
+    }
+
+    function createMonthlyCanvas(containerId) {
+      const container = document.getElementById(containerId);
+      if (!container) return null;
+      container.innerHTML = '';
+      const canvas = document.createElement('canvas');
+      canvas.style.cssText = 'width:100%; height:100%; display:block;';
+      container.appendChild(canvas);
+      return canvas.getContext('2d');
+    }
+
+    function showMonthlyEmpty(containerId) {
+      const c = document.getElementById(containerId);
+      if (c) c.innerHTML = '<p style="color:var(--text-muted); font-size:0.85rem; text-align:center; padding-top:2rem;">Sin datos revisados para comparar.</p>';
+    }
+
+    function buildMonthlyChartOptions(showLegend, stacked) {
+      const opts = buildChartOptions(null);
+      opts.plugins.legend = {
+        display: showLegend,
+        position: 'bottom',
+        labels: {
+          color: '#f8fafc',
+          font: { family: 'Plus Jakarta Sans', size: 11 },
+          usePointStyle: true,
+          pointStyleWidth: 10,
+          padding: 12
+        }
+      };
+      opts.scales.x.stacked = Boolean(stacked);
+      opts.scales.y.stacked = Boolean(stacked);
+      return opts;
+    }
+
+    function renderMonthlyComparison() {
+      const body = document.getElementById('monthlyComparisonBody');
+      if (!body || !monthlyComparisonVisible) return;
+
+      Object.keys(monthlyCharts).forEach(k => { if (monthlyCharts[k]) monthlyCharts[k].destroy(); });
+      monthlyCharts = { summary: null, cat1: null, cat2: null };
+
+      const data = getMonthlyFilteredData();
+
+      const monthIndex = {};
+      const months = [];
+      data.forEach(m => {
+        const key = monthKeyOf(m);
+        if (key && !(key in monthIndex)) {
+          monthIndex[key] = months.length;
+          months.push(key);
+        }
+      });
+      months.sort();
+      Object.keys(monthIndex).forEach(k => delete monthIndex[k]);
+      months.forEach((k, i) => { monthIndex[k] = i; });
+
+      const monthLabels = months.map(ym => {
+        const parts = ym.split('-');
+        const nombre = MESES_CORTOS[Number(parts[1]) - 1] || parts[1];
+        return `${nombre} ${parts[0].slice(2)}`;
+      });
+
+      const n = months.length;
+      if (!n) {
+        showMonthlyEmpty('chartMonthlySummaryContainer');
+        showMonthlyEmpty('chartMonthlyCat1Container');
+        showMonthlyEmpty('chartMonthlyCat2Container');
+        const sel0 = document.getElementById('monthlyCat1Select');
+        if (sel0) {
+          sel0.innerHTML = '';
+          const opt = document.createElement('option');
+          opt.value = 'todas';
+          opt.textContent = 'Todas las Cat1';
+          sel0.appendChild(opt);
+        }
+        return;
+      }
+
+      const sumIng = new Array(n).fill(0);
+      const sumGas = new Array(n).fill(0);
+      const sumInv = new Array(n).fill(0);
+      const cat1Totals = {};
+      const cat1ByMonth = {};
+      const cat2Totals = {};
+      const cat2ByMonth = {};
+
+      data.forEach(m => {
+        const key = monthKeyOf(m);
+        if (!key || !(key in monthIndex)) return;
+        const i = monthIndex[key];
+        const tg = getTipoGeneralMovimiento(m);
+        const cat1N = normalizarCat1(m.cat1);
+        const cat2N = m.cat2 || 'Otros';
+        const netVal = getNetCategoryValue(cat1N, m.importe, tg);
+
+        if (tg === 'ingresos') sumIng[i] += m.importe;
+        else if (tg === 'gastos') sumGas[i] += -m.importe;
+        else if (tg === 'inversiones') sumInv[i] += -m.importe;
+
+        cat1Totals[cat1N] = (cat1Totals[cat1N] || 0) + netVal;
+        if (!cat1ByMonth[cat1N]) cat1ByMonth[cat1N] = new Array(n).fill(0);
+        cat1ByMonth[cat1N][i] += netVal;
+
+        const k2 = `${cat1N}|${cat2N}`;
+        cat2Totals[k2] = (cat2Totals[k2] || 0) + netVal;
+        if (!cat2ByMonth[k2]) cat2ByMonth[k2] = new Array(n).fill(0);
+        cat2ByMonth[k2][i] += netVal;
+      });
+
+      // 1. Ingresos, Gastos e Inversiones por mes
+      const ctxSummary = createMonthlyCanvas('chartMonthlySummaryContainer');
+      if (ctxSummary) {
+        monthlyCharts.summary = new Chart(ctxSummary, {
+          type: 'bar',
+          plugins: [chartValueLabelsPlugin],
+          data: {
+            labels: monthLabels,
+            datasets: [
+              { label: 'Ingresos', data: sumIng, backgroundColor: getTypeBaseColor('ingresos'), borderRadius: 6 },
+              { label: 'Gastos', data: sumGas, backgroundColor: getTypeBaseColor('gastos'), borderRadius: 6 },
+              { label: 'Inversiones', data: sumInv, backgroundColor: getTypeBaseColor('inversiones'), borderRadius: 6 }
+            ]
+          },
+          options: buildMonthlyChartOptions(true, false)
+        });
+      }
+
+      // 2. Totales por Cat1 por mes (apilado)
+      const cat1List = Object.entries(cat1Totals).sort((a, b) => b[1] - a[1]).map(e => e[0]);
+      const ctxCat1 = createMonthlyCanvas('chartMonthlyCat1Container');
+      if (ctxCat1) {
+        monthlyCharts.cat1 = new Chart(ctxCat1, {
+          type: 'bar',
+          data: {
+            labels: monthLabels,
+            datasets: cat1List.map(cat1 => ({
+              label: cat1,
+              data: cat1ByMonth[cat1],
+              backgroundColor: getBarColorForCat1(cat1),
+              borderRadius: 4
+            }))
+          },
+          options: buildMonthlyChartOptions(true, true)
+        });
+      }
+
+      // Select de Cat1 para el desglose Cat2
+      const sel = document.getElementById('monthlyCat1Select');
+      if (sel) {
+        const prev = sel.value;
+        sel.innerHTML = '';
+        const optTodas = document.createElement('option');
+        optTodas.value = 'todas';
+        optTodas.textContent = 'Todas las Cat1';
+        sel.appendChild(optTodas);
+        cat1List.forEach(cat1 => {
+          const opt = document.createElement('option');
+          opt.value = cat1;
+          opt.textContent = cat1;
+          sel.appendChild(opt);
+        });
+        sel.value = (prev === 'todas' || cat1List.includes(prev)) ? prev : 'todas';
+      }
+
+      // 3. Totales por Cat2 por mes (apilado, según Cat1 elegida)
+      const selCat1 = sel ? sel.value : 'todas';
+      let cat2Entries = Object.entries(cat2Totals)
+        .map(([key, total]) => {
+          const sep = key.indexOf('|');
+          return { cat1: key.slice(0, sep), cat2: key.slice(sep + 1), total };
+        })
+        .filter(e => selCat1 === 'todas' || e.cat1 === selCat1)
+        .sort((a, b) => b.total - a.total);
+      if (selCat1 === 'todas' && cat2Entries.length > 12) {
+        cat2Entries = cat2Entries.slice(0, 12);
+      }
+      const ctxCat2 = createMonthlyCanvas('chartMonthlyCat2Container');
+      if (ctxCat2) {
+        if (!cat2Entries.length) {
+          showMonthlyEmpty('chartMonthlyCat2Container');
+        } else {
+          monthlyCharts.cat2 = new Chart(ctxCat2, {
+            type: 'bar',
+            data: {
+              labels: monthLabels,
+              datasets: cat2Entries.map((e, idx) => ({
+                label: e.cat2,
+                data: cat2ByMonth[`${e.cat1}|${e.cat2}`],
+                backgroundColor: getBarColorForCat2(e.cat1, idx, cat2Entries.length),
+                borderRadius: 4
+              }))
+            },
+            options: buildMonthlyChartOptions(true, true)
+          });
+        }
+      }
+    }
+
+    function toggleMonthlyComparison() {
+      monthlyComparisonVisible = !monthlyComparisonVisible;
+      const body = document.getElementById('monthlyComparisonBody');
+      const btn = document.getElementById('btnToggleMensual');
+      if (body) body.style.display = monthlyComparisonVisible ? 'block' : 'none';
+      if (btn) btn.innerText = monthlyComparisonVisible ? 'Ocultar' : 'Mostrar';
+      if (monthlyComparisonVisible && currentPageView === 'comparativa' && moveData.length > 0) {
+        renderMonthlyComparison();
+      }
     }
 
     function renderMovementsTable(data) {

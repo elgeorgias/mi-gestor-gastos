@@ -10,6 +10,12 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.
 ## [Sin publicar] - [Unreleased]
 
 ### Añadido
+- **Nueva pestaña de vista "📅 Comparativa por Meses":**
+  - Selector de vista ("📋 Datos y Movimientos" / "📅 Comparativa por Meses") junto a las pestañas de cuentas.
+  - En la vista de comparativa el orden es: filtros generales primero, gráficas de comparativa directamente debajo y movimientos al final.
+  - Implementación de las gráficas mensuales (antes referenciadas pero sin definir): ingresos/gastos/inversiones por mes, totales por Cat1 por mes (barras apiladas) y totales por Cat2 por mes (apiladas, con selector de Cat1). Solo se computan movimientos revisados y computables, aplicando la pestaña de cuentas y los filtros generales excepto el rango de fechas.
+  - El botón "Ocultar/Mostrar" de la comparativa mensual ahora funciona (`toggleMonthlyComparison`).
+
 - **Importación de Gastos de Tarjeta Bankinter:**
   - Soporte completo para extractos exportados de tarjetas Bankinter en formato Excel (`.xls`, `.xlsx`).
   - Detección automática y flexible de cabeceras (`FECHA`, `COMERCIO/CAJERO`, `IMPORTE`) conviviendo con el formato de extractos de cuenta (`Fecha contable`, `Descripción`, `Importe`).
@@ -32,6 +38,8 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.
   - Corrección en `loadData()` para preservar permanentemente la subcategoría `cat2` asignada por el usuario en transferencias en lugar de forzarla a `Entre cuentas`.
 
 ### Corregido
+- **Gráficas de Comparativa por Meses:**
+  - `renderMonthlyComparison()` y `toggleMonthlyComparison()` no existían en el código JS aunque el HTML las invocaba, por lo que las gráficas mensuales nunca se renderizaban y el botón "Ocultar" lanzaba un error. Ambas funciones están ahora implementadas.
 - **Filtros Generales de Categorías (Cat1 y Cat2):**
   - Eliminación de la opción errónea `"todos (Eliminada)"` en los selectores de Categoría 1 y Categoría 2 del filtro general.
   - Asignación correcta de la opción por defecto `"Todas"` (`value="todos"`) tanto en la carga inicial como tras cambiar de categoría o limpiar los filtros.
