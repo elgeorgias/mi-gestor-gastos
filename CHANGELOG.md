@@ -9,7 +9,15 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.
 
 ## [Sin publicar] - [Unreleased]
 
+## [1.4.0] - 2026-12-08
+
 ### Añadido
+- **Diseño responsive para móvil:**
+  - Viewport con `viewport-fit=cover` y safe-area insets; PWA instalable en iOS (metas `apple-mobile-web-app-capable`).
+  - Inputs a 16px para evitar el zoom automático al enfocar en iOS; objetivos táctiles de ~44px en botones y pestañas; `touch-action: manipulation`.
+  - Pestañas con scroll horizontal, filtros generales apilados a ancho completo, date picker centrado como diálogo en móvil.
+  - Tabla de movimientos con scroll táctil, primera columna fija y columnas secundarias (Mod, Notas, Origen, Más datos) ocultas en pantallas ≤750px.
+  - Barra de acciones masivas apilada, modales a pantalla completa y gráficas con alturas reducidas en móvil.
 - **Nueva pestaña de vista "📅 Comparativa por Meses":**
   - Selector de vista ("📋 Datos y Movimientos" / "📅 Comparativa por Meses") junto a las pestañas de cuentas.
   - En la vista de comparativa el orden es: filtros generales primero, gráficas de comparativa directamente debajo y movimientos al final.

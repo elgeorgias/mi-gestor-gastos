@@ -1,4 +1,4 @@
-# Expense and Personal Finance Manager (Gestor de Gastos) `v1.0.0`
+# Expense and Personal Finance Manager (Gestor de Gastos) `v1.4.0`
 
 A responsive Progressive Web App (PWA) optimized for both PC and mobile devices, designed for easy hosting on GitHub Pages. This tool helps you track expenses, categorize movements, and visualize your financial health with complete privacy—all data stays in your browser.
 

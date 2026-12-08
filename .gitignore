@@ -1,4 +1,12 @@
+# Directories
 exports-app/
 .idea/
-.DS_Store
 .junie/
+tests/
+plan/
+
+# files
+.DS_Store
+MEMORY.md
+AGENTS.md
+exports-app
