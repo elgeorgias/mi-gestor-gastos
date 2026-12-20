@@ -9,6 +9,11 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.
 
 ## [Sin publicar] - [Unreleased]
 
+## [1.5.1] - 2026-12-20
+
+### Modificado
+- **Lista de movimientos en móvil limitada a 5 tarjetas visibles:** el resto se recorre con scroll dentro de la propia lista, para que cálculos y gráficas no queden empujados al final de una lista interminable.
+
 ## [1.5.0] - 2026-12-20
 
 ### Añadido

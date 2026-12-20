@@ -792,8 +792,18 @@
         z-index: 10001;
       }
 
-      /* Movimientos como tarjetas: sin scroll horizontal ni anidado */
-      .table-container { max-height: none; overflow: visible; border: none; border-radius: 0; }
+      /* Movimientos como tarjetas: se ven como mucho 5 y el resto
+         se recorre con scroll dentro de la propia lista */
+      .table-container {
+        max-height: calc(5 * 242px - 0.65rem);
+        overflow-y: auto;
+        overflow-x: hidden;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
+        border: none;
+        border-radius: 0;
+        padding-right: 0.15rem;
+      }
       .table-container table, .table-container tbody { display: block; min-width: 0; width: 100%; }
       .table-container thead { display: none; }
       .table-container tbody tr {
@@ -870,7 +880,7 @@
 <body>
   <div class="container">
     <div class="header">
-      <h1>📊 GG (Gestor Gastos) <span class="app-version-badge" id="appVersionBadge">v1.5.0</span></h1>
+      <h1>📊 GG (Gestor Gastos) <span class="app-version-badge" id="appVersionBadge">v1.5.1</span></h1>
       <p>GG te ayuda, sin reirse de ti ;)</p>
     </div>
 
@@ -1372,7 +1382,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '1.5.0';
+    const APP_VERSION = '1.5.1';
     const CAT1_ALIMENTACION = 'Alimentación';
     // --- LÓGICA DE CATEGORÍAS ---
     const DEFAULT_CATEGORIAS = {
