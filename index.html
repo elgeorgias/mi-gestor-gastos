@@ -8,7 +8,10 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="manifest" href='data:application/manifest+json,{"name":"GG","short_name":"GG","start_url":".","display":"standalone","background_color":"%230f172a","theme_color":"%230f172a"}'>
+  <meta name="apple-mobile-web-app-title" content="GG">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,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">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
   
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -880,7 +883,7 @@
 <body>
   <div class="container">
     <div class="header">
-      <h1>📊 GG (Gestor Gastos) <span class="app-version-badge" id="appVersionBadge">v1.5.1</span></h1>
+      <h1>📊 GG (Gestor Gastos) <span class="app-version-badge" id="appVersionBadge">v1.6.0</span></h1>
       <p>GG te ayuda, sin reirse de ti ;)</p>
     </div>
 
@@ -1382,7 +1385,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '1.5.1';
+    const APP_VERSION = '1.6.0';
     const CAT1_ALIMENTACION = 'Alimentación';
     // --- LÓGICA DE CATEGORÍAS ---
     const DEFAULT_CATEGORIAS = {
@@ -5051,6 +5054,13 @@
       const swCode = `self.addEventListener('fetch', e => e.respondWith(fetch(e.request)));`;
       const blob = new Blob([swCode], { type: 'application/javascript' });
       navigator.serviceWorker.register(URL.createObjectURL(blob));
+    }
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch((e) => console.error('SW:', e));
+      });
     }
   </script>
 </body>

@@ -1,4 +1,4 @@
-# Expense and Personal Finance Manager (Gestor de Gastos) `v1.5.1`
+# Expense and Personal Finance Manager (Gestor de Gastos) `v1.6.0`
 
 A responsive Progressive Web App (PWA) optimized for both PC and mobile devices, designed for easy hosting on GitHub Pages. This tool helps you track expenses, categorize movements, and visualize your financial health with complete privacy—all data stays in your browser.
 
@@ -58,7 +58,8 @@ A responsive Progressive Web App (PWA) optimized for both PC and mobile devices,
 - `categorias/`: Configuration files for the categorization engine.
   - `estructura_categorias.json`: Current active canonical category structure.
 - `exports-app/`: (Symlinked/Local) Recommended directory for saving your exported CSV/Excel files and database backups.
-- `manifest.json` (inline): Basic PWA configuration for "Add to Home Screen" support.
+- `manifest.json` + `icons/icon.svg`: PWA configuration and icons for "Add to Home Screen" installation (iPhone/Android); the 180px Apple touch icon is embedded as a data URI in `index.html`.
+- `sw.js`: Service worker; the app works offline after the first visit (HTML network-first, assets/CDN cached).
 - `.junie/AGENTS.md`: Developer guidelines, testing instructions, and codebase conventions.
 
 ## 📝 Scripts & Development

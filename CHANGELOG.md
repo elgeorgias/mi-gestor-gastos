@@ -9,6 +9,11 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.
 
 ## [Sin publicar] - [Unreleased]
 
+## [1.6.0] - 2026-12-20
+
+### Añadido
+- **Instalable como app (PWA) sin App Store:** manifest real (`manifest.json`), icono propio con `apple-touch-icon` de 180px incrustado para iPhone e icono SVG, y service worker (`sw.js`) para que funcione sin conexión tras la primera visita —HTML siempre de red si hay conexión, con copia en caché de reserva; librerías CDN cacheadas tras el primer uso—. En iPhone: Safari → Compartir → «Añadir a pantalla de inicio».
+
 ## [1.5.1] - 2026-12-20
 
 ### Modificado
