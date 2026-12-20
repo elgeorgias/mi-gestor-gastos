@@ -9,6 +9,16 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.
 
 ## [Sin publicar] - [Unreleased]
 
+## [1.5.0] - 2026-12-20
+
+### Añadido
+- **Vista móvil en tarjetas (pensada para iPhone):** en pantallas ≤750px los movimientos dejan de ser una tabla con scroll horizontal y pasan a tarjetas apiladas a ancho completo —concepto e importe destacados, fecha y origen debajo, selectores de categoría 1/2 y dueño a 44px, casilla de revisado etiquetada, notas y más datos visibles, botón de eliminar de 44px—, sin scroll anidado: se desplaza la página entera. Los botones de funciones van a dos columnas y el balance ocupa todo el ancho bajo el resto de totales. En escritorio no cambia nada.
+
+## [1.4.1] - 2026-12-20
+
+### Corregido
+- **Subcategorías fantasma de la autocategorización:** las reglas ya no devuelven subcategorías inexistentes en la estructura (`Comida a domicilio` pasa a `Comida preparada`; `Alquiler / Hipoteca` se separa en `Alquiler`, `Hipoteca` y `Comunidad` según el concepto; agua y telecomunicaciones van a `Agua / Internet` en vez de `Electricidad / Gas`). Los movimientos ya guardados o importados con las subcategorías antiguas se migran automáticamente al cargar/importar.
+
 ## [1.4.0] - 2026-12-08
 
 ### Añadido

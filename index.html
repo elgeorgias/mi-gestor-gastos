@@ -792,15 +792,57 @@
         z-index: 10001;
       }
 
-      /* Tabla: scroll táctil, primera columna fija y columnas secundarias ocultas */
-      .table-container { max-height: 65vh; -webkit-overflow-scrolling: touch; }
-      .table-container table { min-width: 640px; }
-      .table-container th { min-width: 0 !important; }
-      thead tr:nth-child(1) th:first-child,
-      thead tr:nth-child(2) th:first-child { position: sticky; left: 0; z-index: 14; }
-      tbody td.select-cell { position: sticky; left: 0; z-index: 5; background: #16202f; }
-      tr.selected-row td.select-cell { background: rgba(59, 130, 246, 0.4); }
-      .col-mod, .col-notas, .col-origen, .col-masdatos { display: none; }
+      /* Movimientos como tarjetas: sin scroll horizontal ni anidado */
+      .table-container { max-height: none; overflow: visible; border: none; border-radius: 0; }
+      .table-container table, .table-container tbody { display: block; min-width: 0; width: 100%; }
+      .table-container thead { display: none; }
+      .table-container tbody tr {
+        display: grid;
+        grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr) auto;
+        grid-template-areas:
+          "concepto concepto concepto importe"
+          "fecha fecha origen origen"
+          "cat1 cat1 cat2 cat2"
+          "select review dueno acciones"
+          "notas notas notas notas"
+          "masdatos masdatos masdatos masdatos";
+        column-gap: 0.5rem;
+        align-items: center;
+        background: rgba(15, 23, 42, 0.55);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 14px;
+        padding: 0.7rem 0.75rem;
+        margin-bottom: 0.65rem;
+      }
+      .table-container tbody tr.selected-row { border-color: rgba(59, 130, 246, 0.7); background: rgba(59, 130, 246, 0.14); }
+      .table-container td { display: block; border-bottom: none; padding: 0.28rem 0; min-width: 0; }
+      .col-concepto { grid-area: concepto; font-size: 0.98rem; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+      .col-importe { grid-area: importe; font-size: 1.05rem; font-weight: 700; }
+      .col-fecha { grid-area: fecha; color: var(--text-muted); font-size: 0.85rem; }
+      .col-origen { grid-area: origen; text-align: right; }
+      .col-cat1 { grid-area: cat1; }
+      .col-cat2 { grid-area: cat2; }
+      .col-dueno { grid-area: dueno; }
+      .col-cat1 select, .col-cat2 select, .col-dueno select { min-height: 44px; width: 100%; }
+      .select-cell { grid-area: select; text-align: center; }
+      .select-cell .row-select-checkbox { width: 24px; height: 24px; accent-color: var(--accent); }
+      tbody td.review-cell:not(.col-mod) { grid-area: review; width: auto; text-align: left; }
+      tbody td.review-cell:not(.col-mod) > div { justify-content: flex-start !important; }
+      tbody td.review-cell:not(.col-mod)::after { content: "Revisado"; color: var(--text-muted); font-size: 0.85rem; margin-left: 0.4rem; vertical-align: middle; }
+      .review-toggle { width: 26px; height: 26px; transform: none; vertical-align: middle; }
+      .col-mod { display: none; }
+      .col-acciones { grid-area: acciones; }
+      .col-acciones .btn { min-width: 44px; min-height: 44px; font-size: 1rem !important; }
+      .col-notas { grid-area: notas; }
+      .col-notas input { min-height: 44px; width: 100%; }
+      .col-masdatos { grid-area: masdatos; overflow-wrap: anywhere; }
+      .col-masdatos:empty { display: none; }
+      /* Botones de funciones a dos columnas, fáciles de tocar */
+      .btn-group { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+      .btn-group .btn { width: 100%; justify-content: center; text-align: center; }
+      /* Balance a ancho completo bajo el resto de totales */
+      .stats .stat-box:nth-child(4) { grid-column: span 2; order: 5; }
+      .stats .stat-box:nth-child(5) { order: 4; }
 
       /* Acciones masivas apiladas */
       .bulk-action-bar { flex-direction: column; align-items: stretch; }
@@ -828,7 +870,7 @@
 <body>
   <div class="container">
     <div class="header">
-      <h1>📊 GG (Gestor Gastos) <span class="app-version-badge" id="appVersionBadge">v1.4.0</span></h1>
+      <h1>📊 GG (Gestor Gastos) <span class="app-version-badge" id="appVersionBadge">v1.5.0</span></h1>
       <p>GG te ayuda, sin reirse de ti ;)</p>
     </div>
 
@@ -1330,7 +1372,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '1.4.0';
+    const APP_VERSION = '1.5.0';
     const CAT1_ALIMENTACION = 'Alimentación';
     // --- LÓGICA DE CATEGORÍAS ---
     const DEFAULT_CATEGORIAS = {
@@ -1731,6 +1773,21 @@
       return normalized;
     }
 
+    // Subcategorías que devolvían reglas antiguas y no existen en la
+    // estructura actual: se migran a su equivalente vigente.
+    function normalizarCat2Legado(cat1, cat2, concepto = '') {
+      const valor = String(cat2 || '').trim();
+      if (valor === 'Propias') return 'Entre cuentas';
+      if (cat1 === CAT1_ALIMENTACION && valor === 'Comida a domicilio') return 'Comida preparada';
+      if (cat1 === 'Vivienda' && valor === 'Alquiler / Hipoteca') {
+        const c = String(concepto || '').toUpperCase();
+        if (c.includes('HIPOTECA')) return 'Hipoteca';
+        if (c.includes('COMUNIDAD')) return 'Comunidad';
+        return 'Alquiler';
+      }
+      return valor;
+    }
+
     function normalizarCategorias(categorias) {
       const result = {};
       Object.entries(categorias || {}).forEach(([cat1, subcats]) => {
@@ -2043,7 +2100,7 @@
       if (c.includes('FARMACIA')) return { cat1: 'Salud', cat2: 'Farmacia' };
       if (c.includes('ZARA') || c.includes('MANGO') || c.includes('PULL') || c.includes('CORTE INGLES') || c.includes('JD SPAIN')) return { cat1: 'Compras', cat2: 'Ropa' };
       if (c.includes('AMAZON') || c.includes('MEDIA MARKT') || c.includes('APPLE') || c.includes('FNAC')) return { cat1: 'Compras', cat2: 'Electrónica' };
-      if (c.includes('TGTG') || c.includes('TOO GOOD TO GO')) return { cat1: CAT1_ALIMENTACION, cat2: 'Comida a domicilio' };
+      if (c.includes('TGTG') || c.includes('TOO GOOD TO GO')) return { cat1: CAT1_ALIMENTACION, cat2: 'Comida preparada' };
       if (c.includes('SUPERMERC') || c.includes('MERCADONA') || c.includes('CARREFOUR') || c.includes('LIDL') || c.includes('ALDI') || c.includes('AHORRAMAS')) return { cat1: CAT1_ALIMENTACION, cat2: 'Supermercado' };
       if (c.includes('BAR') || c.includes('RESTAURANTE') || c.includes('DEHESA') || c.includes('CAFETERIA') || c.includes('RODILLA') || c.includes('TABERNA')) return { cat1: CAT1_ALIMENTACION, cat2: 'Restaurante' };
       if (c.includes('SEGURO HOGAR')) return { cat1: 'Seguros y Servicios', cat2: 'Seguro Hogar' };
@@ -2054,8 +2111,11 @@
       if (c.includes('FREE2MOVE') || c.includes('MOVILIDAD') || c.includes('UBER') || c.includes('CABIFY') || c.includes('TAXI')) return { cat1: 'Transporte', cat2: 'Transporte Público / Taxi' };
       if (c.includes('SPORTS CLUB') || c.includes('GIMNASIO')) return { cat1: 'Actividades y Ocio', cat2: 'Deportes / Club' };
       if (c.includes('ESTILISTAS') || c.includes('PELUQUERIA') || c.includes('SUNDARA')) return { cat1: 'Otros', cat2: 'Pelu/Belleza' };
-      if (c.includes('ALQUILER') || c.includes('HIPOTECA') || c.includes('COMUNIDAD')) return { cat1: 'Vivienda', cat2: 'Alquiler / Hipoteca' };
-      if (c.includes('IBERDROLA') || c.includes('ENDESA') || c.includes('ORANGE') || c.includes('MOVISTAR') || c.includes('AGUA')) return { cat1: 'Vivienda', cat2: 'Electricidad / Gas' };
+      if (c.includes('HIPOTECA')) return { cat1: 'Vivienda', cat2: 'Hipoteca' };
+      if (c.includes('COMUNIDAD')) return { cat1: 'Vivienda', cat2: 'Comunidad' };
+      if (c.includes('ALQUILER')) return { cat1: 'Vivienda', cat2: 'Alquiler' };
+      if (c.includes('ORANGE') || c.includes('MOVISTAR') || c.includes('AGUA')) return { cat1: 'Vivienda', cat2: 'Agua / Internet' };
+      if (c.includes('IBERDROLA') || c.includes('ENDESA')) return { cat1: 'Vivienda', cat2: 'Electricidad / Gas' };
 
       return { cat1: 'Otros', cat2: 'General / Varios' };
     }
@@ -2363,7 +2423,7 @@
             dueno: (!m.dueno || m.dueno === 'Pluxee') ? 'Familia' : m.dueno,
             cat1: normalizarCat1(m.cat1),
             cat2: (m.cat2 && String(m.cat2).trim())
-              ? (m.cat2 === 'Propias' ? 'Entre cuentas' : m.cat2)
+              ? normalizarCat2Legado(normalizarCat1(m.cat1), m.cat2, m.concepto)
               : (normalizarCat1(m.cat1) === 'Transfer' ? getDefaultCat2('Transfer') : (m.cat2 || '')),
             revisado: typeof m.revisado === 'boolean' ? m.revisado : false,
             // Los movimientos ya existentes se toman como referencia inicial.
@@ -2501,6 +2561,9 @@
             cat1 = autoCat.cat1;
             cat2 = autoCat.cat2;
         }
+
+        cat1 = normalizarCat1(cat1);
+        cat2 = normalizarCat2Legado(cat1, cat2, concepto);
 
         const fechaISO = (indiceFechaAplicable !== -1 && row[indiceFechaAplicable]) 
             ? formatFechaISO(String(row[indiceFechaAplicable]).trim()) 
@@ -4273,38 +4336,38 @@
           <td class="review-cell col-mod">
             <span class="review-status ${m.modificado ? 'modificado' : 'sin-modificar'}" title="${m.modificado ? 'Modificado desde la última carga' : 'Sin modificar desde la última carga'}"></span>
           </td>
-          <td style="white-space:nowrap; vertical-align: middle;">
+          <td class="col-fecha" style="white-space:nowrap; vertical-align: middle;">
             <div style="display: flex; align-items: center; gap: 0.6rem;">
               ${fechaHtml}
-              <div style="position: relative; width: 22px; height: 22px; flex-shrink: 0;">
+              <div style="position: relative; width: 34px; height: 34px; flex-shrink: 0;">
                 <input type="date" class="input-table-date-hidden" value="${m.fechaAplicable || ''}" onchange="updateField('${m.id}', 'fechaAplicable', this.value)" onclick="try { this.showPicker(); } catch(e) {}">
                 <span style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); pointer-events: none; font-size: 0.9rem; filter: drop-shadow(0 0 2px rgba(0,0,0,0.5));">📅</span>
               </div>
             </div>
           </td>
-          <td style="font-weight:500;">${escaparHtml(m.concepto)}</td>
-          <td>
+          <td class="col-concepto" style="font-weight:500;">${escaparHtml(m.concepto)}</td>
+          <td class="col-cat1">
             <select class="cat-select" onchange="updateField('${m.id}', 'cat1', this.value)">
               ${cat1Options}
             </select>
           </td>
-          <td>
+          <td class="col-cat2">
             <select class="cat-select" onchange="updateField('${m.id}', 'cat2', this.value)">
               ${cat2Options}
             </select>
           </td>
-          <td class="${amountClass}" style="text-align:right; white-space:nowrap;">${formattedAmount}</td>
+          <td class="col-importe ${amountClass}" style="text-align:right; white-space:nowrap;">${formattedAmount}</td>
           <td class="col-notas">
             <input type="text" class="input-table" placeholder="Añadir nota..." value="${escaparHtml(m.notas || '')}" onchange="updateField('${m.id}', 'notas', this.value)">
           </td>
           <td class="col-origen" style="color: var(--text-muted); font-size: 0.85em;">${escaparHtml(m.origen || '')}</td>
-          <td>
+          <td class="col-dueno">
             <select class="cat-select" onchange="updateField('${m.id}', 'dueno', this.value)">
               ${duenoOptions}
             </select>
           </td>
           <td class="col-masdatos" style="color: var(--text-muted); font-size: 0.85em;">${escaparHtml(m.masDatos || '')}</td>
-          <td style="text-align:center; vertical-align:middle; white-space:nowrap;">
+          <td class="col-acciones" style="text-align:center; vertical-align:middle; white-space:nowrap;">
             <button type="button" class="btn btn-small btn-danger" style="padding:0.25rem 0.45rem; font-size:0.75rem; border-radius:6px;" onclick="eliminarMovimiento('${m.id}')" title="Eliminar este movimiento">🗑️</button>
           </td>
         `;
