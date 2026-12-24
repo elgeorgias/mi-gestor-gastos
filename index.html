@@ -883,7 +883,7 @@
 <body>
   <div class="container">
     <div class="header">
-      <h1>📊 GG (Gestor Gastos) <span class="app-version-badge" id="appVersionBadge">v1.6.0</span></h1>
+      <h1>📊 GG (Gestor Gastos) <span class="app-version-badge" id="appVersionBadge">v1.6.1</span></h1>
       <p>GG te ayuda, sin reirse de ti ;)</p>
     </div>
 
@@ -1385,7 +1385,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '1.6.0';
+    const APP_VERSION = '1.6.1';
     const CAT1_ALIMENTACION = 'Alimentación';
     // --- LÓGICA DE CATEGORÍAS ---
     const DEFAULT_CATEGORIAS = {
@@ -2096,6 +2096,11 @@
       if (origen === 'Pluxee' || dueno === 'Pluxee') {
         if (c.includes('CARGA')) return { cat1: 'Ingresos', cat2: 'Otros Ingresos' };
         return { cat1: CAT1_ALIMENTACION, cat2: 'Restaurante' };
+      }
+      // Recibo de tarjeta de crédito: las compras ya se clasifican al pagar con la tarjeta,
+      // así que el recibo mensual es un traspaso entre cuentas, no un gasto nuevo.
+      if (c.includes('RECIBO VISA CLASICA') || c.includes('RECIBO VISA CLÁSICA')) {
+        return { cat1: 'Transfer', cat2: 'Entre cuentas' };
       }
       if (c.includes('BIZUM')) {
         return { cat1: 'Compras', cat2: 'Otros' };
